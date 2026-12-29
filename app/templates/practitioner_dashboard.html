@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Patients · VirtualCab{% endblock %}
+{% block content %}
+<h1>Tableau de bord praticien</h1>
+<section class="card">
+    {% if patients %}
+        <table>
+            <thead><tr><th>Patient</th><th>E-mail</th><th>Saisie administrative</th><th>Documents</th><th></th></tr></thead>
+            <tbody>
+            {% for patient in patients %}
+                <tr>
+                    <td>{{ patient.first_name }} {{ patient.last_name }}</td>
+                    <td>{{ patient.email }}</td>
+                    <td>{{ patient.intake_status }}</td>
+                    <td>{{ patient.document_count }}</td>
+                    <td><a href="{{ url_for('practitioner.patient_detail', patient_id=patient.id) }}">Ouvrir le dossier</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Aucun patient inscrit pour le moment.</p>
+    {% endif %}
+</section>
+{% endblock %}

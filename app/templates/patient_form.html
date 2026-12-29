@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Saisie administrative · VirtualCab{% endblock %}
+{% block content %}
+<h1>Saisie administrative</h1>
+<form method="post" class="card form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <label for="first_name">Prénom</label>
+    <input id="first_name" name="first_name" value="{{ patient.first_name }}" required>
+    <label for="last_name">Nom</label>
+    <input id="last_name" name="last_name" value="{{ patient.last_name }}" required>
+    <label for="birth_date">Date de naissance</label>
+    <input id="birth_date" name="birth_date" type="date" value="{{ patient.birth_date }}">
+    <label for="phone">Téléphone</label>
+    <input id="phone" name="phone" type="tel" value="{{ patient.phone }}">
+    <label for="address">Adresse</label>
+    <textarea id="address" name="address" rows="3">{{ patient.address }}</textarea>
+    <label for="insurance_number">Numéro de Sécurité sociale / mutuelle</label>
+    <input id="insurance_number" name="insurance_number" value="{{ patient.insurance_number }}">
+    <label for="medical_history">Antécédents médicaux et informations utiles</label>
+    <textarea id="medical_history" name="medical_history" rows="5">{{ patient.medical_history }}</textarea>
+    <button type="submit">Enregistrer et envoyer au praticien</button>
+</form>
+{% endblock %}

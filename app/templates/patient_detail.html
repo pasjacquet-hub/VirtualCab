@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Dossier patient · VirtualCab{% endblock %}
+{% block content %}
+<h1>Dossier de {{ patient.first_name }} {{ patient.last_name }}</h1>
+<section class="card">
+    <h2>Informations administratives</h2>
+    <p><strong>E-mail :</strong> {{ patient.email }}</p>
+    <p><strong>Statut :</strong> {{ patient.intake_status }}</p>
+    <p><strong>Naissance :</strong> {{ patient.birth_date or 'Non renseignée' }}</p>
+    <p><strong>Téléphone :</strong> {{ patient.phone or 'Non renseigné' }}</p>
+    <p><strong>Adresse :</strong> {{ patient.address or 'Non renseignée' }}</p>
+    <p><strong>Assurance :</strong> {{ patient.insurance_number or 'Non renseigné' }}</p>
+    <p><strong>Antécédents :</strong> {{ patient.medical_history or 'Non renseignés' }}</p>
+    <form method="post" action="{{ url_for('practitioner.validate_intake', patient_id=patient.id) }}" class="inline">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Valider la saisie administrative</button>
+    </form>
+</section>
+<section class="card">
+    <h2>Documents</h2>
+    <form method="post" action="{{ url_for('practitioner.upload_document', patient_id=patient.id) }}" enctype="multipart/form-data" class="form">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <label for="category">Catégorie</label>
+        <select id="category" name="category">
+            <option value="medical">Médical</option>
+            <option value="prescription">Ordonnance</option>
+            <option value="admin">Administratif</option>
+            <option value="other">Autre</option>
+        </select>
+        <label for="document">Fichier</label>
+        <input id="document" name="document" type="file" required>
+        <label class="checkbox"><input type="checkbox" name="shared_with_patient" checked> Partager avec le patient</label>
+        <button type="submit">Envoyer le document</button>
+    </form>
+    {% if documents %}
+        <table>
+            <thead><tr><th>Document</th><th>Catégorie</th><th>Partagé</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+            {% for document in documents %}
+                <tr>
+                    <td>{{ document.original_name }}</td>
+                    <td>{{ document.category }}</td>
+                    <td>{{ 'Oui' if document.shared_with_patient else 'Non' }}</td>
+                    <td>{{ document.created_at }}</td>
+                    <td><a href="{{ url_for('documents.download_document', document_id=document.id) }}">Télécharger</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Aucun document.</p>
+    {% endif %}
+</section>
+<section class="card">
+    <h2>Messages</h2>
+    {% for message in messages %}
+        <p><strong>{{ message.sender_name }}</strong> · {{ message.created_at}}<br>{{ message.body }}</p>
+    {% else %}
+        <p>Aucun message.</p>
+    {% endfor %}
+    <form method="post" action="{{ url_for('practitioner.send_message', patient_id=patient.id) }}" class="form">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <label for="body">Nouveau message</label>
+        <textarea id="body" name="body" rows="3" required></textarea>
+        <button type="submit">Envoyer le message</button>
+    </form>
+</section>
+<section class="card">
+    <h2>Activité récente</h2>
+    {% for event in events %}
+        <p>{{ event.created_at }} · {{ event.actor_name or 'Système' }} · {{ event.action }} {{ event.details or '' }}</p>
+    {% else %}
+        <p>Aucune activité.</p>
+    {% endfor %}
+</section>
+{% endblock %}
