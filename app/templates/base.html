@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}VirtualCab{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}">VirtualCab</a>
+    <nav>
+        {% if g.user %}
+            {% if g.user.role == 'patient' %}
+                <a href="{{ url_for('patient.dashboard') }}">Mon espace</a>
+            {% else %}
+                <a href="{{ url_for('practitioner.dashboard') }}">Patients</a>
+            {% endif %}
+            <span>{{ g.user.full_name }} · {{ g.user.role }}</span>
+            <form class="inline" method="post" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="link-button">Déconnexion</button>
+            </form>
+        {% else %}
+            <a href="{{ url_for('auth.login') }}">Connexion</a>
+            <a href="{{ url_for('auth.register') }}">Inscription patient</a>
+        {% endif %}
+    </nav>
+</header>
+<main class="container">
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <ul class="flashes">
+                {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

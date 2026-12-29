@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Mon espace · VirtualCab{% endblock %}
+{% block content %}
+<h1>Mon espace patient</h1>
+<section class="card">
+    <h2>Mes informations</h2>
+    <p><strong>Statut :</strong> {{ patient.intake_status }}</p>
+    <p>{{ patient.first_name }} {{ patient.last_name }}</p>
+    {% if patient.birth_date %}<p>Naissance : {{ patient.birth_date }}</p>{% endif %}
+    {% if patient.phone %}<p>Téléphone : {{ patient.phone }}</p>{% endif %}
+    <a href="{{ url_for('patient.intake') }}">Mettre à jour ma saisie administrative</a>
+</section>
+<section class="card">
+    <h2>Mes documents</h2>
+    <form method="post" action="{{ url_for('patient.upload_document') }}" enctype="multipart/form-data" class="form">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <label for="document">Ajouter un justificatif ou un document médical</label>
+        <input id="document" name="document" type="file" required>
+        <button type="submit">Envoyer</button>
+    </form>
+    {% if documents %}
+        <table>
+            <thead><tr><th>Document</th><th>Catégorie</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+            {% for document in documents %}
+                <tr>
+                    <td>{{ document.original_name }}</td>
+                    <td>{{ document.category }}</td>
+                    <td>{{ document.created_at }}</td>
+                    <td><a href="{{ url_for('documents.download_document', document_id=document.id) }}">Télécharger</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Aucun document pour le moment.</p>
+    {% endif %}
+</section>
+<section class="card">
+    <h2>Messages avec le praticien</h2>
+    {% for message in messages %}
+        <p><strong>{{ message.sender_name }}</strong> · {{ message.created_at}}<br>{{ message.body }}</p>
+    {% else %}
+        <p>Aucun message.</p>
+    {% endfor %}
+    <form method="post" action="{{ url_for('patient.send_message') }}" class="form">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <label for="body">Nouveau message</label>
+        <textarea id="body" name="body" rows="3" required></textarea>
+        <button type="submit">Envoyer le message</button>
+    </form>
+</section>
+{% endblock %}
